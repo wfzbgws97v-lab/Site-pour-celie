@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour Célie</title>
+<style>
+  :root{
+    --bg: #150e13;
+    --bg-deep: #0a060a;
+    --ivory: #f3e9e6;
+    --ivory-dim: #d3bfc0;
+    --rose: #e08fa0;
+    --rose-soft: #f0b9c4;
+    --rose-deep: #c96b82;
+    --gold: #c39a6a;
+    --line: rgba(224,143,160,0.3);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 50% -10%, #241521 0%, var(--bg) 45%, var(--bg-deep) 100%);
+    color: var(--ivory);
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  @font-face{ font-family:'Fallback-Display'; src:local('Georgia'); }
+
+  #petal-canvas{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:5;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(243,233,230,0.05) 0, transparent 60%),
+      radial-gradient(1px 1px at 70% 65%, rgba(243,233,230,0.04) 0, transparent 60%),
+      radial-gradient(1px 1px at 40% 80%, rgba(243,233,230,0.05) 0, transparent 60%);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .wrap{
+    position:relative;
+    z-index:2;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 0 28px 200px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height: 92vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: 40px 24px;
+    position:relative;
+  }
+
+  .hero .eyebrow{
+    font-family: 'EB Garamond', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 30px;
+    opacity:0;
+    animation: fadeUp 1.4s ease forwards 0.2s;
+  }
+
+  .hero h1{
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(2.3rem, 7vw, 4.4rem);
+    line-height: 1.3;
+    margin: 0 0 20px;
+    color: var(--ivory);
+    opacity:0;
+    animation: fadeUp 1.4s ease forwards 0.5s;
+  }
+
+  .hero .scroll-cue{
+    position:absolute;
+    bottom: 42px;
+    font-family: 'EB Garamond', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    opacity:0;
+    animation: fadeUp 1.2s ease forwards 1.2s, floatY 2.6s ease-in-out infinite 2.4s;
+  }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(20px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  @keyframes floatY{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(6px); }
+  }
+
+  .divider{
+    width: 1px;
+    height: 60px;
+    margin: 8px auto 70px;
+    background: linear-gradient(to bottom, transparent, var(--rose), transparent);
+    opacity:0.6;
+  }
+
+  /* ---------- poem ---------- */
+  .poem{
+    text-align: center;
+  }
+
+  .stanza{
+    font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+    line-height: 1.9;
+    font-style: italic;
+    color: var(--ivory-dim);
+    margin: 0 auto 3.6em;
+    max-width: 520px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 1.1s ease, transform 1.1s ease;
+  }
+  .stanza.visible{
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stanza.whisper{
+    color: var(--rose-soft);
+  }
+
+  .stanza.quote{
+    color: var(--rose-soft);
+    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  }
+
+  .stanza .name{
+    color: var(--rose);
+    font-weight: 500;
+  }
+
+  /* every other stanza drifts slightly for a handwritten, unforced rhythm */
+  .stanza:nth-child(odd){ transform: translateY(24px) rotate(-0.3deg); }
+  .stanza:nth-child(odd).visible{ transform: translateY(0) rotate(-0.3deg); }
+  .stanza:nth-child(even){ transform: translateY(24px) rotate(0.3deg); }
+  .stanza:nth-child(even).visible{ transform: translateY(0) rotate(0.3deg); }
+
+  /* ---------- closing ---------- */
+  .closing{
+    text-align:center;
+    margin-top: 5em;
+    padding-top: 3em;
+    border-top: 1px solid var(--line);
+  }
+  .closing .to{
+    font-style:italic;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    color: var(--rose-soft);
+    opacity:0;
+    transform: translateY(18px);
+    transition: opacity 1.1s ease, transform 1.1s ease;
+  }
+  .closing .to.visible{ opacity:1; transform: translateY(0); }
+
+  .signature-line{
+    margin-top: 24px;
+    font-family: 'EB Garamond', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    opacity:0;
+    transform: translateY(14px);
+    transition: opacity 1.1s ease 0.2s, transform 1.1s ease 0.2s;
+  }
+  .signature-line.visible{ opacity:1; transform: translateY(0); }
+
+  /* ---------- suite button ---------- */
+  .btn{
+    font-family: 'EB Garamond', serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ivory);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 14px 32px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.35s ease, color 0.35s ease, background 0.35s ease, transform 0.2s ease;
+  }
+  .btn:hover{
+    border-color: var(--rose);
+    color: var(--rose-soft);
+    background: rgba(224,143,160,0.08);
+  }
+  .btn:active{ transform: scale(0.97); }
+
+  .suite-wrap{
+    margin-top: 40px;
+    opacity:0;
+    transform: translateY(14px);
+    transition: opacity 1.1s ease 0.4s, transform 1.1s ease 0.4s;
+  }
+  .suite-wrap.visible{ opacity:1; transform: translateY(0); }
+
+  /* ---------- proposal section ---------- */
+  .proposal{
+    margin-top: 6em;
+    padding-top: 3em;
+    border-top: 1px solid var(--line);
+    text-align:center;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity 0.8s ease;
+  }
+  .proposal.open{
+    opacity: 1;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .proposal h2{
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    color: var(--rose-soft);
+    margin: 0 0 14px;
+  }
+
+  .proposal .lead{
+    font-family: 'EB Garamond', serif;
+    font-style: normal;
+    font-size: 0.95rem;
+    color: var(--ivory-dim);
+    max-width: 420px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  .option-cards{
+    display:flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin: 0 auto 8px;
+  }
+
+  .option-card{
+    font-family: 'EB Garamond', serif;
+    width: 200px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px 20px;
+    cursor: pointer;
+    background: rgba(224,143,160,0.03);
+    transition: border-color 0.3s ease, background 0.3s ease, transform 0.2s ease;
+  }
+  .option-card:hover{
+    border-color: var(--rose);
+    background: rgba(224,143,160,0.09);
+    transform: translateY(-3px);
+  }
+  .option-card.selected{
+    border-color: var(--rose);
+    background: rgba(224,143,160,0.14);
+  }
+  .option-card .emoji{
+    display:block;
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+  }
+  .option-card h3{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15rem;
+    color: var(--rose-soft);
+    margin: 0 0 6px;
+  }
+  .option-card p{
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--ivory-dim);
+    margin: 0;
+  }
+
+  .autre-panel{
+    max-width: 420px;
+    margin: 26px auto 0;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity 0.5s ease;
+  }
+  .autre-panel.open{
+    opacity: 1;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .autre-panel textarea{
+    width: 100%;
+    min-height: 100px;
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--ivory);
+    font-family: 'EB Garamond', serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .autre-panel textarea::placeholder{ color: var(--ivory-dim); opacity:0.6; }
+  .autre-panel textarea:focus{
+    outline: none;
+    border-color: var(--rose);
+  }
+
+  .autre-send{
+    margin-top: 14px;
+  }
+
+  .confirmation{
+    margin-top: 34px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.15rem, 3vw, 1.5rem);
+    color: var(--rose-soft);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .confirmation.show{
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .stanza, .closing .to, .signature-line{ opacity:1 !important; transform:none !important; }
+  }
+
+  @media (max-width: 480px){
+    .wrap{ padding: 0 20px 160px; }
+    .stanza{ margin-bottom: 2.8em; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="petal-canvas"></canvas>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">un texte, pour toi</div>
+    <h1>Pas un simple crush.<br>Quelque chose de plus profond,<br>de plus difficile à expliquer.</h1>
+    <div class="scroll-cue">continue à lire ↓</div>
+  </section>
+
+  <div class="divider"></div>
+
+  <div class="poem">
+
+    <p class="stanza">Ce texte, c'est l'accumulation de tout ce que je ressens depuis ces trois derniers mois.<br>Des pensées qui se sont installées doucement,<br>puis qui ont grandi sans vraiment me demander la permission.</p>
+
+    <p class="stanza">Quand je t'ai rencontrée, il y a trois choses que j'ai remarquées presque immédiatement :<br>tes beaux cheveux, tes yeux,<br>et surtout ce grand sourire que tu portes si naturellement,<br>un sourire qui a quelque chose de contagieux.</p>
+
+    <p class="stanza whisper">Puis on a commencé à discuter.</p>
+
+    <p class="stanza">Et en apprenant à te connaître, quelque chose a changé.<br>J'ai pu regarder tes yeux de plus près, entendre ta voix, découvrir ta façon de penser.<br>Assez vite, j'ai compris quel genre de personne tu étais : quelqu'un de bien.<br>Une personne qui pense à son avenir, qui étudie, qui ne fume pas, ne boit pas,<br>qui fait du sport, qui a des projets et qui semble vouloir avancer dans la vie.</p>
+
+    <p class="stanza">Mais ce qui me touche le plus chez toi ne se résume pas à ton apparence ni à tout ce que tu accomplis.<br>C'est ta personnalité, cette manière que tu as d'être profondément magnifique en tant que personne.<br>Tu es douce, attentionnée et sincère.<br>Tu sais écouter, tu t'intéresses réellement aux autres et tu fais preuve d'une bienveillance rare.<br>Tu es ouverte d'esprit, capable d'accueillir les différences sans juger,<br>et tu as cette façon naturelle de mettre les gens à l'aise.<br>Même dans les petits gestes, dans les mots que tu choisis ou dans la manière dont tu regardes les autres,<br>on sent une vraie sensibilité et une grande générosité.</p>
+
+    <p class="stanza">À mes yeux, tu es parfaite.<br>Pas parce que tu serais sans défaut,<br>mais parce que tout ce qui te compose, tes qualités, tes fragilités, tes particularités et ta façon d'être,<br>forme une personne que je trouve profondément unique et précieuse.<br>Ta perfection ne réside pas dans une image irréaliste, mais dans la personne que tu es réellement.</p>
+
+    <p class="stanza">Et pourtant, aucun mot, aucun texte, aucune phrase ne pourrait jamais te décrire correctement.<br>Les mots semblent trop petits, trop simples, trop imparfaits pour rendre justice à la personne que tu es.<br>Aucun d'entre eux ne me paraît assez beau, assez fort ou assez digne pour te décrire comme tu le mérites.</p>
+
+    <p class="stanza">Tu n'es peut-être pas parfaite aux yeux de tout le monde, mais tu l'es aux miens.<br>Et c'est justement ce qui te rend humaine et encore plus attachante.<br>Tu possèdes quelque chose de précieux : une lumière intérieure,<br>une douceur qui ne cherche pas à se faire remarquer et qui, pourtant, se ressent immédiatement.<br>Plus je te découvre, plus je comprends que ta beauté ne se trouve pas seulement dans tes yeux ou dans ton sourire,<br>mais aussi dans ton cœur, dans tes valeurs et dans la personne que tu choisis d'être chaque jour.</p>
+
+    <p class="stanza">Avec le temps, on a parlé, on a appris à se connaître un peu plus,<br>et plus je te découvre, plus je me dis que tu es réellement quelqu'un de précieux.</p>
+
+    <p class="stanza">Je dois aussi te dire quelque chose sur moi : je suis naturellement quelqu'un de distant.<br>J'ai souvent tendance à garder mes émotions pour moi, à prendre du recul et à ne pas aller spontanément vers les autres.<br>J'ai aussi perdu mon père assez tôt, et cette absence a laissé en moi une certaine difficulté<br>à exprimer ce que je ressens et à m'attacher sans avoir peur de perdre à nouveau.<br>Alors, si je viens te parler, si je cherche à échanger avec toi et à te laisser une place dans ma vie, ce n'est pas anodin.<br>C'est parce que tu comptes énormément pour moi.</p>
+
+    <p class="stanza">Et puis il y a ce fameux site, ce projet un peu « nerd » que j'ai fait.</p>
+
+    <p class="stanza">La vérité, c'est qu'en discutant avec toi, j'ai compris que tu préférais quelqu'un qui ne soit pas trop nonchalant.<br>Le problème, c'est qu'au début, avant de le savoir, j'ai essayé de donner cette impression.<br>J'ai fait semblant d'être détaché, alors que je ne le suis absolument pas.</p>
+
+    <p class="stanza whisper">Parce que, dans le fond, je suis plutôt un grand canard.</p>
+
+    <p class="stanza">Et si, un jour, ça pouvait réellement fonctionner entre nous… ça peut paraître fou,<br>mais je serais prêt à beaucoup de choses pour toi.<br>Pas à tout bouleverser aveuglément, ni à m'oublier,<br>mais à faire des efforts sincères, à être présent, à t'écouter et à avancer avec toi,<br>tant que cela reste réciproque, sain et respectueux.<br>À la fin de l'année de sauvetage, par exemple, j'avais même pensé à t'acheter des fleurs pour te proposer quelque chose.</p>
+
+    <p class="stanza">J'ai aussi appris que tu aimais les lettres écrites à la main.<br>J'ai hésité à t'en écrire une pour la rentrée au sauvetage.<br>Mais il reste encore un peu de temps, et puis une lettre comme celle-ci méritait peut-être d'attendre le bon moment.</p>
+
+    <p class="stanza">On a aussi, finalement, pas mal de centres d'intérêt en commun.<br>Et j'aime cette sensation de découvrir petit à petit tout ce qui peut nous rapprocher.</p>
+
+    <p class="stanza">Je sais que je ne suis probablement pas le plus beau, ni le plus attirant,<br>ni le plus musclé, ni le plus fort, ni le plus romantique,<br>ni le plus grand, ni même le plus intelligent.</p>
+
+    <p class="stanza">Mais il y a deux choses que je peux te promettre.<br>Un respect immense pour toi.<br>Et une fidélité qui, si tu me laisses une place dans ta vie, pourrait être éternelle.</p>
+
+    <p class="stanza">Parce que, quelque part, c'est assez étrange à dire :<br>on n'est même pas ensemble, et pourtant, je me sens déjà fidèle à toi.</p>
+
+    <p class="stanza">Je suis aussi quelqu'un de déterminé. Peut-être même trop parfois.<br>Mais j'ai appris à ne pas abandonner facilement, même lorsque les choses deviennent difficiles,<br>même lorsque mes propres défauts se dressent devant moi.</p>
+
+    <p class="stanza">Cette fois, sur la montagne, j'ai vraiment cru que j'allais y passer.<br>Pendant un instant, la peur a pris toute la place et je ne savais pas si j'allais réussir à continuer.<br>Puis j'ai pensé à toi. À ton sourire, à ta voix, à la place que tu occupes dans mes pensées.<br>Et, malgré la fatigue et la peur, j'ai continué d'avancer, un pas après l'autre.</p>
+
+    <p class="stanza">Je ne dis pas cela pour te faire porter le poids de ce moment, ni pour te faire culpabiliser.<br>Je veux simplement te dire que tu as été une pensée qui m'a donné la force de ne pas abandonner.</p>
+
+    <p class="stanza">Je ne vais pas te mentir non plus : je ne sais pas vraiment ce que ça fait d'être aimé,<br>en dehors de l'amour de mes parents.<br>Alors peut-être que je ne sais pas exactement ce que je ressens,<br>peut-être que je ne sais pas encore mettre le bon mot dessus.</p>
+
+    <p class="stanza whisper">Mais je sais une chose : je te trouve profondément exceptionnelle.<br>Et même si aucun mot ne semble assez beau pour te décrire,<br>j'espère que tu comprendras au moins la sincérité de ce que j'essaie de te dire.</p>
+
+    <p class="stanza">Et malgré tout ce que je viens de te dire, je ne veux pas que tu aies l'impression que tout cela t'oblige à quoi que ce soit.<br>Je ne te demande pas de ressentir la même chose, ni de me donner une réponse immédiatement.<br>Je veux seulement te dire que, si tu décidais de me laisser une chance, tu ne perdrais rien à essayer.</p>
+
+    <p class="stanza">Je ne te promets pas une histoire parfaite, parce que personne ne peut promettre cela.<br>Mais je peux te promettre de faire les choses avec sincérité, de te respecter, de t'écouter<br>et de prendre soin de ce que tu me confierais.<br>On pourrait simplement apprendre à se connaître autrement, avancer doucement, sans pression, et voir où cela nous mène.</p>
+
+    <p class="stanza">Et si tu ne ressens pas la même chose, je respecterai aussi ta décision.<br>Ta liberté et ton bien-être passeront toujours avant mes sentiments.</p>
+
+    <p class="stanza">Il y a aussi quelque chose que je dois te dire. Quand ton pote m'a dit que je te faisais chier, j'ai eu peur.<br>Peur d'avoir dépassé une limite, peur de t'avoir mise mal à l'aise, peur que ma présence soit devenue pesante pour toi.<br>Je ne veux pas être quelqu'un qui t'oppresse ou qui insiste lorsque tu n'en as pas envie.<br>Cette phrase m'est restée en tête, parce que la dernière chose que je voudrais,<br>c'est te faire du mal ou te donner l'impression que tu ne peux pas être tranquille.</p>
+
+    <p class="stanza whisper">Peut-être que tu trouveras tout ça débile.<br>Peut-être que tu trouveras ça mignon.<br>Peut-être que tu ne sauras simplement pas quoi en penser.</p>
+
+    <p class="stanza">Et c'est probablement ça qui me fait le plus peur.</p>
+
+    <p class="stanza">Parce que, pour être honnête, j'ai presque « peur » de te parler parfois.<br>Et pourtant, dès que je vois ton nom apparaître sur mon téléphone,<br>dès que je vois une notification de toi, mon cœur semble oublier comment fonctionner normalement.</p>
+
+    <p class="stanza whisper">J'ai des papillons.<br>C'est peut-être ringard.<br>C'est peut-être naïf.<br>C'est peut-être beaucoup trop.</p>
+
+    <p class="stanza">Mais c'est sincère.</p>
+
+    <p class="stanza">Tu es quelqu'un de génial, <span class="name">Célie</span>.<br>Et même si je ne sais pas exactement où tout cela va nous mener,<br>je sais que je tiens énormément à toi.</p>
+
+    <p class="stanza whisper">Peut-être même beaucoup plus que je ne l'aurais imaginé.</p>
+
+    <p class="stanza">Alors désolé si tout ça est trop.<br>Désolé si je te dérange.<br>Désolé si je me suis laissé emporter.<br>Désolé si tu vois tout cela comme du forcing.<br>Désolé si, sans le vouloir, j'ai insisté ou si je t'ai donné l'impression que tu devais me répondre ou ressentir la même chose.</p>
+
+    <p class="stanza">Je ne veux rien t'imposer.<br>Je voulais simplement être honnête avec toi, tout en respectant ce que tu ressens, même si ce n'est pas la même chose que moi.</p>
+
+    <p class="stanza">Je crois simplement que j'avais besoin de mettre des mots sur ce que je ressens,<br>parce que parfois, garder certaines choses en soi fait encore plus de bruit que de les dire.</p>
+
+    <p class="stanza whisper">Vraiment désolé, Célie.</p>
+
+    <p class="stanza">Et surtout… merci d'être toi.</p>
+
+    <p class="stanza quote">« Ты не про всех, как и я тоже. »<br>Tu n'es pas comme les autres, et moi non plus.</p>
+
+  </div>
+
+  <div class="closing">
+    <div class="to">Pour Célie.</div>
+    <div class="signature-line">écrit avec sincérité</div>
+    <div class="suite-wrap" id="suite-wrap">
+      <button class="btn" id="suite-btn">Suite</button>
+    </div>
+  </div>
+
+  <section class="proposal" id="proposal">
+    <h2>Et si on apprenait à se connaître autrement ?</h2>
+    <p class="lead">Pas de pression, juste une idée. Choisis ce qui te tente, ou propose la tienne.</p>
+
+    <div class="option-cards">
+      <div class="option-card" data-choice="bivouac">
+        <span class="emoji">🏕️</span>
+        <h3>Bivouac</h3>
+        <p>Une nuit sous les étoiles, un feu, du temps pour vraiment parler.</p>
+      </div>
+      <div class="option-card" data-choice="randonnee">
+        <span class="emoji">🥾</span>
+        <h3>Randonnée</h3>
+        <p>Marcher, prendre l'air, avancer ensemble à notre rythme.</p>
+      </div>
+      <div class="option-card" data-choice="autre">
+        <span class="emoji">✍️</span>
+        <h3>Autre</h3>
+        <p>Tu as une meilleure idée ? Dis-la-moi.</p>
+      </div>
+    </div>
+
+    <div class="autre-panel" id="autre-panel">
+      <textarea id="autre-text" placeholder="Écris ce que tu aurais envie de faire..."></textarea>
+      <div class="autre-send">
+        <button class="btn" id="autre-send-btn">Envoyer</button>
+      </div>
+      <p style="font-family:'EB Garamond',serif; font-size:0.72rem; color:var(--ivory-dim); opacity:0.6; margin-top:10px;">ta réponse m'arrivera directement</p>
+    </div>
+
+    <p class="confirmation" id="confirmation"></p>
+  </section>
+
+</div>
+
+<script>
+// ---------- proposal section ----------
+const suiteBtn = document.getElementById('suite-btn');
+const proposalSection = document.getElementById('proposal');
+const optionCards = document.querySelectorAll('.option-card');
+const autrePanel = document.getElementById('autre-panel');
+const autreText = document.getElementById('autre-text');
+const autreSendBtn = document.getElementById('autre-send-btn');
+const confirmation = document.getElementById('confirmation');
+
+const confirmationMessages = {
+  bivouac: "Va pour un bivouac sous les étoiles. J'ai hâte.",
+  randonnee: "Va pour une randonnée. On avance à notre rythme, comme toujours."
+};
+
+const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1533767168150474754/3b8YJLjKPCJ-CKcAuEsBDMoeozbvvVC7riTAFlnGnafjp7ne4G0pvferu4qhBOC6DtdU";
+
+function sendToDiscord(message){
+  fetch(DISCORD_WEBHOOK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: "Célie · réponse",
+      embeds: [{
+        title: "Réponse depuis le site",
+        description: message,
+        color: 14181300
+      }]
+    })
+  }).catch(()=>{ /* si l'envoi échoue, on n'interrompt pas l'expérience */ });
+}
+
+suiteBtn.addEventListener('click', ()=>{
+  proposalSection.classList.add('open');
+  suiteBtn.closest('.suite-wrap').style.display = 'none';
+  setTimeout(()=>{
+    proposalSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 150);
+});
+
+optionCards.forEach(card=>{
+  card.addEventListener('click', ()=>{
+    optionCards.forEach(c=> c.classList.remove('selected'));
+    card.classList.add('selected');
+    const choice = card.dataset.choice;
+
+    if(choice === 'autre'){
+      autrePanel.classList.add('open');
+      confirmation.classList.remove('show');
+      confirmation.textContent = '';
+      setTimeout(()=> autreText.focus(), 200);
+    } else {
+      autrePanel.classList.remove('open');
+      confirmation.textContent = confirmationMessages[choice];
+      requestAnimationFrame(()=> confirmation.classList.add('show'));
+      sendToDiscord("A choisi : **" + (choice === 'bivouac' ? "Bivouac 🏕️" : "Randonnée 🥾") + "**");
+    }
+  });
+});
+
+autreSendBtn.addEventListener('click', ()=>{
+  const value = autreText.value.trim();
+  if(!value) { autreText.focus(); return; }
+  confirmation.textContent = 'Va pour : « ' + value + ' ». On fait comme tu veux.';
+  requestAnimationFrame(()=> confirmation.classList.add('show'));
+  sendToDiscord("A proposé sa propre idée :\n" + value);
+});
+
+// reveal the "suite" button once the closing signature is visible
+const suiteObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.getElementById('suite-wrap').classList.add('visible');
+      suiteObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+suiteObserver.observe(document.querySelector('.signature-line'));
+</script>
+
+<script>
+// ---------- scroll reveal ----------
+const revealEls = document.querySelectorAll('.stanza, .closing .to, .signature-line');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+revealEls.forEach(el=>io.observe(el));
+
+// safety net: reveal any stanza still hidden after a while (e.g. very fast scrolling)
+setTimeout(()=>{
+  document.querySelectorAll('.stanza, .closing .to, .signature-line').forEach(el=>{
+    const rect = el.getBoundingClientRect();
+    if(rect.top < window.innerHeight){ el.classList.add('visible'); }
+  });
+}, 800);
+
+// ---------- falling petals ----------
+const canvas = document.getElementById('petal-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, DPR;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+resize();
+window.addEventListener('resize', resize);
+
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PETAL_COUNT = prefersReduced ? 0 : (window.innerWidth < 600 ? 20 : 34);
+
+const petalColors = ['#e08fa0','#eab4c0','#f2cad3','#c96b82'];
+
+function makePetal(initial){
+  return {
+    x: Math.random() * W,
+    y: initial ? Math.random() * H : -20 - Math.random()*120,
+    size: 7 + Math.random()*9,
+    speedY: 0.35 + Math.random()*0.55,
+    speedX: (Math.random()-0.5)*0.5,
+    sway: Math.random()*Math.PI*2,
+    swaySpeed: 0.01 + Math.random()*0.015,
+    rot: Math.random()*Math.PI*2,
+    rotSpeed: (Math.random()-0.5)*0.02,
+    color: petalColors[Math.floor(Math.random()*petalColors.length)],
+    opacity: 0.5 + Math.random()*0.4
+  };
+}
+
+let petals = [];
+for(let i=0;i<PETAL_COUNT;i++) petals.push(makePetal(true));
+
+function drawPetal(p){
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  ctx.globalAlpha = p.opacity;
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.moveTo(0, -p.size/2);
+  ctx.bezierCurveTo(p.size/2, -p.size/2, p.size/2, p.size/2, 0, p.size);
+  ctx.bezierCurveTo(-p.size/2, p.size/2, -p.size/2, -p.size/2, 0, -p.size/2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  petals.forEach(p=>{
+    p.sway += p.swaySpeed;
+    p.y += p.speedY;
+    p.x += p.speedX + Math.sin(p.sway)*0.4;
+    p.rot += p.rotSpeed;
+    if(p.y > H + 20){
+      Object.assign(p, makePetal(false));
+    }
+    drawPetal(p);
+  });
+  requestAnimationFrame(tick);
+}
+if(!prefersReduced) requestAnimationFrame(tick);
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+</body>
+</html>
